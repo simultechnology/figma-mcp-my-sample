@@ -6,8 +6,99 @@
 
 このプロジェクトは、AI アシスタントが Figma のデザイン情報を「視覚」ではなく「意味（セマンティクス）」として理解するためのプロトコル実装例です。
 
+---
+
+## MCP (Model Context Protocol) とは
+
+MCP は、AI アシスタントと外部ツール/データソースを接続するためのプロトコルです。
+
+### MCP の基本構成
+
+```
+┌─────────────────┐         ┌─────────────────┐
+│   MCP Client    │  ←───→  │   MCP Server    │
+│  (AIツール側)    │   MCP   │ (データ提供側)   │
+└─────────────────┘         └─────────────────┘
+```
+
+| コンポーネント | 役割 | 例 |
+|--------------|------|-----|
+| **MCP Client** | MCPサーバーに接続してツールを利用する | Claude Code, Cursor, VS Code |
+| **MCP Server** | データやツールをMCPプロトコルで公開する | Figma Desktop, このプロジェクトの `server.ts` |
+
+---
+
+## Figma MCP の2つの利用方法
+
+### 方法1: Figma Desktop MCP (公式・推奨)
+
+Figma デスクトップアプリが MCP サーバーとして動作し、**Claude Code が MCP クライアント**として接続します。
+
+```
+┌─────────────────┐         ┌─────────────────┐
+│   Claude Code   │  ←───→  │  Figma Desktop  │
+│  (MCP Client)   │  HTTP   │  (MCP Server)   │
+│                 │         │  :3845/mcp      │
+└─────────────────┘         └─────────────────┘
+```
+
+#### セットアップ手順
+
+1. **Figma Desktop でMCPを有効化**
+   - Figma デスクトップアプリを開く
+   - デザインファイルを開き、**Dev Mode** に切り替え (`Shift+D`)
+   - 右パネルの「MCP server」セクションで **Enable desktop MCP server** をクリック
+   - `http://127.0.0.1:3845/mcp が有効になりました` と表示されればOK
+
+2. **Claude Code にMCPサーバーを登録**
+   ```bash
+   claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp
+   ```
+
+3. **Claude Code を再起動**
+
+4. **接続確認**
+   ```bash
+   /mcp
+   ```
+   `figma-desktop` が接続済みとして表示されればOK
+
+#### トラブルシューティング
+
+接続に失敗する場合:
+```bash
+# 設定を削除して再登録
+claude mcp remove figma-desktop
+claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp
+```
+
+**注意**: `--transport http` が重要です。`sse` ではなく `http` を使用してください。
+
+### 方法2: Figma Remote MCP (デスクトップアプリ不要)
+
+Figma のクラウドサーバーに直接接続する方法です。
+
+```bash
+claude mcp add --transport http figma https://mcp.figma.com/mcp
+```
+
+認証が必要になるため、`/mcp` コマンドで認証を行ってください。
+
+---
+
+## このプロジェクトについて
+
+このプロジェクトは **MCP の学習・デモ用**のサンプル実装です。上記の Figma Desktop MCP とは別物です。
+
 ### アーキテクチャ構成
-このプロジェクトには、以下の2つの主要コンポーネントが含まれています。
+
+```
+┌─────────────────┐         ┌─────────────────┐
+│   client.ts     │  ←───→  │   server.ts     │
+│  (MCP Client)   │  Stdio  │  (MCP Server)   │
+│  サンプル実装    │         │  サンプル実装    │
+└─────────────────┘         └─────────────────┘
+```
 
 1.  **MCP Server (`src/server.ts`)**:
     -   Figma API (またはモックデータ) を MCP プロトコルを通じて公開します。
@@ -15,6 +106,15 @@
     -   **Tools**: 引数を渡して特定の処理を行う関数 (例: `get_file_info(file_key)`)。
 2.  **MCP Client (`src/client.ts`)**:
     -   ローカルでサーバーを起動し、リソースのリスト取得やツール実行を行います。
+
+### 用途の違い
+
+| 項目 | Figma Desktop MCP | このプロジェクト |
+|-----|------------------|----------------|
+| 目的 | 実際のFigmaファイル操作 | MCPの学習・理解 |
+| MCPクライアント | Claude Code | `client.ts` |
+| MCPサーバー | Figma Desktop | `server.ts` |
+| データ | 実際のFigmaファイル | モックデータ |
 
 ---
 
