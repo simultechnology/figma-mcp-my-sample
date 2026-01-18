@@ -58,6 +58,7 @@ npm start
 実際の Figma ファイルにアクセスするには、Personal Access Token が必要です。
 
 1.  Figma で **Settings** -> **Account** -> **Personal access tokens** からトークンを生成します。
+    *   **Scope (スコープ)**: `File content: Read-only` (または `files:read`) を選択してください。
 2.  プロジェクトのルートに `.env` ファイルを作成し、トークンを設定します。
     ```env
     FIGMA_ACCESS_TOKEN=your_token_here
@@ -114,7 +115,7 @@ Result: {
   "content": [
     {
       "type": "text",
-      "text": "[MOCK MODE] Returning mock data. Set FIGMA_ACCESS_TOKEN to use real API.\n\n{\n  \"document\": {\n    \"id\": \"0:0\",\n    \"name\": \"Mock Design File\",\n    \"type\": \"DOCUMENT\",\n    ...\n  }\n}"
+      "text": "[MOCK MODE] Returning mock data. Set FIGMA_ACCESS_TOKEN to use real API.\n\n{\n  \"document\": {\n    \"id\": \"0:0\",\n    \"name\": \"Fortune Consultant LP\",\n    \"type\": \"DOCUMENT\",\n    \"children\": [\n      {\n        \"id\": \"1:1\",\n        \"name\": \"Landing Page\",\n        \"type\": \"FRAME\",\n        ...\n      }\n    ]\n  }\n}"
     }
   ]
 }

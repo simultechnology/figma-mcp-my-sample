@@ -16,29 +16,98 @@ dotenv.config();
 const FIGMA_ACCESS_TOKEN = process.env.FIGMA_ACCESS_TOKEN;
 
 // モックデータ (トークンがない場合に使用)
+// モックデータ: 開運コンサルタントLP
 const MOCK_FILE_DATA = {
     document: {
         id: "0:0",
-        name: "Mock Design File",
+        name: "Fortune Consultant LP",
         type: "DOCUMENT",
         children: [
             {
                 id: "1:1",
-                name: "Login Screen",
+                name: "Landing Page",
                 type: "FRAME",
+                layoutMode: "VERTICAL",
+                primaryAxisSizingMode: "AUTO",
+                counterAxisSizingMode: "AUTO",
+                fills: [{ type: "SOLID", color: { r: 0.1, g: 0.05, b: 0.2 } }], // Deep Purple Background
                 children: [
+                    // Hero Section
                     {
-                        id: "1:2",
-                        name: "Username Input",
-                        type: "TEXT",
-                        characters: "Enter username",
+                        id: "2:1",
+                        name: "Hero Section",
+                        type: "FRAME",
+                        layoutMode: "VERTICAL",
+                        children: [
+                            {
+                                id: "2:2",
+                                name: "Header Text",
+                                type: "TEXT",
+                                characters: "Navigate Your Destiny. Embrace Good Fortune.",
+                                style: {
+                                    fontFamily: "Cinzel",
+                                    fontSize: 64,
+                                    fontWeight: 700,
+                                    fill: { r: 1, g: 0.84, b: 0 } // Gold
+                                }
+                            },
+                            {
+                                id: "2:3",
+                                name: "Subtext",
+                                type: "TEXT",
+                                characters: "Professional insights for a charmed life.",
+                                style: {
+                                    fontFamily: "Lato",
+                                    fontSize: 24,
+                                    fill: { r: 0.9, g: 0.9, b: 0.9 } // Off-white
+                                }
+                            },
+                            {
+                                id: "2:4",
+                                name: "CTA Button",
+                                type: "FRAME",
+                                layoutMode: "HORIZONTAL",
+                                cornerRadius: 8,
+                                fills: [{ type: "SOLID", color: { r: 1, g: 0.84, b: 0 } }], // Gold
+                                children: [
+                                    {
+                                        id: "2:5",
+                                        name: "Button Label",
+                                        type: "TEXT",
+                                        characters: "Unlock Your Potential",
+                                        style: {
+                                            fill: { r: 0.1, g: 0.05, b: 0.2 } // Deep Purple Text
+                                        }
+                                    }
+                                ]
+                            }
+                        ],
                     },
+                    // Services Section
                     {
-                        id: "1:3",
-                        name: "Submit Button",
-                        type: "RECTANGLE",
-                        fills: [{ type: "SOLID", color: { r: 0, g: 0.5, b: 1 } }],
-                    },
+                        id: "3:1",
+                        name: "Services Section",
+                        type: "FRAME",
+                        layoutMode: "HORIZONTAL",
+                        children: [
+                            {
+                                id: "3:2",
+                                name: "Service Card 1",
+                                type: "FRAME",
+                                children: [
+                                    { type: "TEXT", characters: "Business Feng Shui" }
+                                ]
+                            },
+                            {
+                                id: "3:3",
+                                name: "Service Card 2",
+                                type: "FRAME",
+                                children: [
+                                    { type: "TEXT", characters: "Personal Destiny Reading" }
+                                ]
+                            }
+                        ]
+                    }
                 ],
             },
         ],
