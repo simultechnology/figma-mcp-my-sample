@@ -28,11 +28,25 @@ MCP は、AI アシスタントと外部ツール/データソースを接続す
 
 ---
 
-## Figma MCP の2つの利用方法
+## Figma MCP の利用方法
+
+### 前提条件
+
+| 項目 | 要件 |
+|-----|------|
+| **Figmaプラン** | Professional / Organization / Enterprise（**無料プランでは Dev Mode 不可**） |
+| **シート種別** | Full seat または Dev seat（Collab seat は Dev Mode 不可） |
+| **ファイル種別** | Figma Design ファイル（**Figma Make で作成されたファイルは Dev Mode 不可**） |
+| **MCPクライアント** | Claude Code, Claude Desktop, Cursor, VS Code など |
+
+> **注意**: Figma Make（AI生成ツール）で作成されたファイルは Dev Mode に切り替えられません。
+> Figma Design ファイルを新規作成するか、Make のデザインを Design ファイルにコピーしてください。
+
+---
 
 ### 方法1: Figma Desktop MCP (公式・推奨)
 
-Figma デスクトップアプリが MCP サーバーとして動作し、**Claude Code が MCP クライアント**として接続します。
+Figma デスクトップアプリが MCP サーバーとして動作し、**Claude Code / Claude Desktop が MCP クライアント**として接続します。
 
 ```
 ┌─────────────────┐         ┌─────────────────┐
@@ -50,22 +64,37 @@ Figma デスクトップアプリが MCP サーバーとして動作し、**Clau
    - 右パネルの「MCP server」セクションで **Enable desktop MCP server** をクリック
    - `http://127.0.0.1:3845/mcp が有効になりました` と表示されればOK
 
-2. **Claude Code にMCPサーバーを登録**
+2. **MCPクライアントにサーバーを登録**
+
+   #### Claude Code の場合
    ```bash
    claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp
    ```
 
-3. **Claude Code を再起動**
+   Claude Code を再起動後、`/mcp` コマンドで接続を確認。
 
-4. **接続確認**
-   ```bash
-   /mcp
+   #### Claude Desktop の場合
+
+   設定ファイル `~/Library/Application Support/Claude/claude_desktop_config.json` を編集:
+   ```json
+   {
+     "mcpServers": {
+       "figma-desktop": {
+         "url": "http://127.0.0.1:3845/mcp"
+       }
+     }
+   }
    ```
-   `figma-desktop` が接続済みとして表示されればOK
+
+   Claude Desktop を再起動。
+
+3. **接続確認**
+   - Claude Code: `/mcp` コマンドで `figma-desktop` が接続済みと表示されればOK
+   - Claude Desktop: Figmaツール（`get_file_info` など）が利用可能になればOK
 
 #### トラブルシューティング
 
-接続に失敗する場合:
+**Claude Code で接続に失敗する場合:**
 ```bash
 # 設定を削除して再登録
 claude mcp remove figma-desktop
@@ -73,6 +102,12 @@ claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp
 ```
 
 **注意**: `--transport http` が重要です。`sse` ではなく `http` を使用してください。
+
+**Claude Desktop でモックデータが返される場合:**
+- Figma Desktop で Dev Mode MCP Server が有効になっているか確認
+- Claude Desktop を完全に再起動（終了→起動）
+
+---
 
 ### 方法2: Figma Remote MCP (デスクトップアプリ不要)
 
@@ -83,6 +118,22 @@ claude mcp add --transport http figma https://mcp.figma.com/mcp
 ```
 
 認証が必要になるため、`/mcp` コマンドで認証を行ってください。
+
+---
+
+## Figma MCP で利用可能なツール
+
+| ツール名 | 機能 | 備考 |
+|---------|------|------|
+| `get_file_info` | 特定の file_key からファイル情報を取得 | file_key は Figma URL から取得 |
+| `get_design_context` | 選択中のノードから UI コードを生成 | Desktop MCP 必須、ノード選択が必要 |
+| `get_screenshot` | 選択中のノードのスクリーンショットを取得 | Desktop MCP 必須 |
+| `get_metadata` | ノードのメタデータを XML 形式で取得 | |
+| `get_variable_defs` | 変数定義を取得 | |
+| `get_code_connect_map` | Code Connect マッピングを取得 | |
+
+> **注意**: `get_design_context` や `get_screenshot` は Figma Desktop アプリでノードを選択した状態で使用します。
+> ファイル一覧を取得するツールは現時点では提供されていません。
 
 ---
 
