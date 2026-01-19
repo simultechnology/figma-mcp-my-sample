@@ -5,6 +5,11 @@ node_modules/
 build/
 dist/
 
+# Generated/temporary directories
+output/
+output2/
+sample-data/
+
 # IDE
 .idea/
 .vscode/
